@@ -43,3 +43,9 @@ codegraph sync
 컨테이너나 원격 서버를 확인할 때에는 합성 데이터와 별도 백업을 사용하고,
 실제 데이터 삭제·마이그레이션·배포는 명시된 운영 절차와 승인 경계 안에서만
 수행한다.
+
+## GitHub CLI check polling
+
+- Do not run `gh run watch` or `gh pr checks --watch` concurrently across agents, shells, or repositories. If a long-running watcher is necessary, serialize it: only one active watcher for the shared GitHub account.
+- Prefer spaced one-shot `gh pr checks` or `gh run view` calls. Coordinate polling ownership, avoid tight retry loops, and never report an in-progress check as passed.
+- Concurrent watcher traffic can trigger GitHub HTTP 403/secondary rate limits. Stop duplicate watchers, respect `Retry-After` or rate-limit reset and back off before retrying; distinguish rate limiting from authorization failure. Do not log out, rotate credentials, or re-authenticate merely because a poll returned 403.
